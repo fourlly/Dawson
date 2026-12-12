@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dawson — Asisten AI</title>
+<meta name="theme-color" content="#020304">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dawson">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--c:#cfd3d6;--tx:#e6e8ea;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:#020304;color:var(--tx);font-family:ui-monospace,"Courier New",monospace;overflow:hidden;position:relative}
+#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 75% 15%,#1d2022 0,#08090a 55%,#020203 100%);transition:opacity .6s}
+body.dim #scene{opacity:.4}
+#moon{position:absolute;top:11%;right:9%;width:clamp(70px,11vw,160px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 28% 28%,#f2f2f2,#b9b9b9 45%,#6c6c6c 100%);box-shadow:0 0 60px 14px rgba(220,225,230,.22),0 0 140px 40px rgba(200,205,210,.1);animation:bob 18s ease-in-out infinite}
+#moon::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 60% 35%,rgba(0,0,0,.28) 0 8%,transparent 9%),radial-gradient(circle at 35% 65%,rgba(0,0,0,.22) 0 11%,transparent 12%),radial-gradient(circle at 70% 70%,rgba(0,0,0,.2) 0 6%,transparent 7%)}
+@keyframes bob{50%{transform:translateY(8px)}}
+.cl{position:absolute;width:70vw;height:30vh;background:radial-gradient(ellipse,rgba(55,58,62,.6),transparent 68%);filter:blur(22px);animation:drift 55s ease-in-out infinite alternate}
+.cl:nth-of-type(1){top:3%;left:-15vw}.cl:nth-of-type(2){top:12%;left:35vw;animation-duration:75s;animation-delay:-20s}.cl:nth-of-type(3){top:0;left:55vw;animation-duration:65s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translateX(18vw)}}
+#sky{position:absolute;left:0;bottom:0;width:100%;height:62%}
+.wn{animation:tw 6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.75}45%{opacity:.1}60%{opacity:.8}}
+.fog{position:absolute;bottom:0;left:-20%;width:140%;height:26vh;background:radial-gradient(ellipse at 30% 100%,rgba(150,155,160,.2),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(150,155,160,.16),transparent 55%);animation:fg 30s ease-in-out infinite alternate}
+@keyframes fg{to{transform:translateX(12%)}}
+#rain{position:fixed;inset:0;z-index:1;pointer-events:none}
+#fl{position:fixed;inset:0;z-index:4;pointer-events:none;background:#dfe8ff;opacity:0}
+#fl.go{animation:fl 1.1s ease-out}
+@keyframes fl{0%{opacity:0}8%{opacity:.3}16%{opacity:.04}26%{opacity:.5}100%{opacity:0}}
+.ui{position:relative;z-index:2;height:100%;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px;height:44px;flex:none;font-size:11px;letter-spacing:.3em;color:var(--c)}
+.top b{letter-spacing:.5em;font-size:13px;padding:11px 18px 11px 4px;border-bottom:1px solid rgba(255,255,255,.2)}
+.tr{display:flex;align-items:center;gap:12px}
+#vsel,#lsel{background:rgba(0,0,0,.5);color:var(--c);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:4px 6px;font:11px ui-monospace,monospace;max-width:34vw;letter-spacing:0}
+#dk{background:none;border:0;color:var(--c);font:inherit;letter-spacing:.25em;cursor:pointer}
+.hero{text-align:center;flex:none;transition:all .6s;overflow:hidden;max-height:420px;padding-top:2vh}
+#emb{width:clamp(150px,26vw,330px);margin:0 auto;display:block;animation:br 5s ease-in-out infinite;transition:width .6s}
+@keyframes br{50%{filter:drop-shadow(0 0 28px rgba(255,255,255,.45));transform:scale(1.025)}0%,100%{filter:drop-shadow(0 0 10px rgba(255,255,255,.15))}}
+#emb[data-s=think]{animation:fk .3s steps(2) infinite}
+@keyframes fk{50%{opacity:.55}}
+#emb[data-s=talk]{animation-duration:.9s}
+#emb[data-s=listen]{animation-duration:1.4s;filter:brightness(1.5)}
+.ttl{display:flex;align-items:center;justify-content:center;gap:2.2vw;margin:2.2vh 0 2vh;font-size:clamp(20px,3vw,32px);letter-spacing:.7em;padding-left:.7em;color:#d4d7d9}
+.ttl::before,.ttl::after{content:"";width:12vw;height:1px;background:linear-gradient(90deg,transparent,#aaa)}
+.ttl::after{transform:scaleX(-1)}
+.bl{font-size:11px;letter-spacing:.3em;color:#a9adb0;margin:9px 0;opacity:0;animation:fi .8s forwards}
+.bl:nth-child(1){animation-delay:.3s}.bl:nth-child(2){animation-delay:1s}.bl:nth-child(3){animation-delay:1.7s}
+@keyframes fi{to{opacity:1}}
+body.chat .hero{max-height:100px;padding-top:0}
+body.chat #emb{width:70px}
+body.chat .ttl,body.chat .bl{display:none}
+#status{font-size:10px;letter-spacing:.4em;color:var(--c);margin:4px 0;text-align:center;flex:none}
+#log{flex:1;min-height:0;overflow-y:auto;padding:8px 14px;max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:10px;-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+.m{padding:11px 16px;border-radius:12px;max-width:88%;line-height:1.55;font-size:14px;white-space:pre-wrap;word-wrap:break-word;animation:rise .45s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.m.j{background:rgba(6,7,8,.72);border:1px solid rgba(255,255,255,.26);align-self:flex-start;backdrop-filter:blur(4px);box-shadow:0 0 18px rgba(0,0,0,.6),inset 0 0 12px rgba(255,255,255,.04)}
+.m.j.w{align-self:center;text-align:center}
+.m.u{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);align-self:flex-end}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:6px 12px;flex:none}
+.chips button{background:rgba(5,6,7,.7);border:1px solid rgba(255,255,255,.2);color:var(--tx);border-radius:10px;padding:9px 14px;font:12px ui-monospace,monospace;cursor:pointer;backdrop-filter:blur(3px);transition:.25s}
+.chips button:hover{border-color:var(--c);box-shadow:0 0 14px rgba(255,255,255,.18);transform:translateY(-2px)}
+.chips i{font-style:normal;margin-right:8px;color:var(--c)}
+.bar{display:flex;gap:8px;padding:10px 12px 14px;max-width:820px;width:100%;margin:0 auto;flex:none}
+#inp{flex:1;min-width:0;background:rgba(4,5,6,.8);border:1px solid rgba(255,255,255,.22);color:var(--tx);border-radius:10px;padding:13px 14px;font:14px ui-monospace,monospace;outline:none;transition:.25s}
+#inp:focus{border-color:var(--c);box-shadow:0 0 14px rgba(255,255,255,.15)}
+.bar button{background:rgba(4,5,6,.8);border:1px solid rgba(255,255,255,.22);color:var(--c);border-radius:10px;padding:0 15px;font-size:18px;cursor:pointer;transition:.25s}
+.bar button:hover{border-color:var(--c)}
+.bar button.on{background:var(--c);color:#050607}
+@media(max-width:560px){#mode{display:none}#dk{font-size:0}#dk::before{content:"☾";font-size:17px}.chips button{padding:7px 10px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#cfg{background:none;border:0;color:var(--c);font-size:17px;cursor:pointer}
+dialog{background:#0a0c0e;color:var(--tx);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:18px;width:min(92vw,380px);font:13px ui-monospace,monospace}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h3{margin:0 0 12px;letter-spacing:.3em;font-size:13px}
+dialog label{display:block;margin:10px 0;color:var(--c)}
+dialog input,dialog select{display:block;width:100%;margin-top:6px;padding:10px;background:#000;color:var(--tx);border:1px solid rgba(255,255,255,.25);border-radius:8px;font:13px ui-monospace,monospace}
+dialog p{color:#8b9094;font-size:11px;line-height:1.5}
+dialog div{display:flex;gap:8px}
+dialog button{flex:1;padding:10px;background:#000;color:var(--c);border:1px solid rgba(255,255,255,.3);border-radius:8px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="scene"><div id="moon"></div><div class="cl"></div><div class="cl"></div><div class="cl"></div><svg id="sky" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="fog"></div></div>
+<canvas id="rain"></canvas><div id="fl"></div>
+<div class="ui">
+  <div class="top"><b>D A W S O N</b><div class="tr"><select id="lsel" title="Bahasa / Language" aria-label="Language"></select><select id="vsel" title="Pilih suara" aria-label="Pilih suara"></select><span id="mode">MENGHUBUNGKAN…</span><button id="dk" title="Gelapkan latar">MODE GELAP ☾</button><button id="cfg" title="Pengaturan" aria-label="Pengaturan">⚙</button></div></div>
+  <div class="hero">
+    <svg id="emb" data-s="idle" viewBox="0 0 300 130" aria-hidden="true">
+      <defs><linearGradient id="eg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9adb0"/><stop offset=".55" stop-color="#5c6063"/><stop offset="1" stop-color="#1b1d1f"/></linearGradient>
+      <path id="h" d="M150 30 L156 10 L161 28 Q176 30 192 24 Q240 6 292 24 Q268 42 258 78 Q242 56 228 72 Q212 52 196 72 Q178 56 166 104 Q158 118 150 124Z"/></defs>
+      <g fill="url(#eg)" stroke="var(--c)" stroke-width="1" stroke-opacity=".45"><use href="#h"/><use href="#h" transform="translate(300 0) scale(-1 1)"/></g>
+    </svg>
+    <div class="ttl">DAWSON</div>
+    <div class="bl">INISIALISASI INTI…</div><div class="bl">MEMUAT MODUL BAHASA…</div><div class="bl">SEMUA SISTEM SIAGA.</div>
+  </div>
+  <div id="status">SIAGA</div>
+  <div id="log"></div>
+  <div class="chips" id="chips"></div>
+  <div class="bar">
+    <button id="mic" title="Bicara" aria-label="Bicara">🎤</button>
+    <input id="inp" placeholder="Perintahkan Dawson…" autocomplete="off">
+    <button id="vc" class="on" title="Suara jawaban" aria-label="Suara jawaban">🔊</button>
+    <button id="send" aria-label="Kirim">➤</button>
+  </div>
+</div>
+<dialog id="dlg"><h3>PENGATURAN</h3><label>API key Anthropic<input id="key" type="password" placeholder="sk-ant-..." autocomplete="off"></label><label>Model<select id="mdl"><option value="claude-haiku-5-5">Haiku 5.5 (hemat, cepat)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (lebih pintar)</option></select></label><p>Kunci hanya disimpan di perangkat ini dan dikirim langsung ke Anthropic.</p><div><button id="sv">Simpan</button><button id="cl">Tutup</button></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const log=$('#log'),inp=$('#inp'),rx=$('#emb'),st=$('#status'),mode=$('#mode'),vsel=$('#vsel');
+let rec=null,voiceOn=true,busy=false,hist=[],voices=[],KEY='',MODEL='claude-haiku-5-5';
+try{KEY=localStorage.getItem('dw_key')||'';MODEL=localStorage.getItem('dw_mdl')||MODEL}catch(e){}
+const LANGS={"id": {"n": "Indonesia", "loc": "id-ID", "ai": "Bahasa Indonesia", "ttl": "Tuan", "ph": "Perintahkan Dawson…", "st": ["SIAGA", "MEMPROSES", "BERBICARA", "MENDENGARKAN"], "bl": ["INISIALISASI INTI…", "MEMUAT MODUL BAHASA…", "SEMUA SISTEM SIAGA."], "wel": "Selamat datang, Tuan. Dawson siap membantu. Ketik atau bicaralah.", "nokey": "Untuk mengaktifkan inti AI, masukkan API key di pengaturan (ikon ⚙).", "chips": ["Jam berapa sekarang?", "Hitung 245 x 18", "Ubah warna HUD ke merah", "Ceritakan lelucon"], "ok": "INTI AI: ONLINE", "lm": "MODE LOKAL", "dk": "MODE GELAP ☾", "chg": "Suara diganti, Tuan. Bagaimana menurut Anda?", "col": "Warna tampilan sudah diubah, Tuan."}, "en": {"n": "English", "loc": "en-US", "ai": "English", "ttl": "sir", "ph": "Command Dawson…", "st": ["STANDBY", "PROCESSING", "SPEAKING", "LISTENING"], "bl": ["INITIALIZING CORE…", "LOADING LANGUAGE MODULES…", "ALL SYSTEMS READY."], "wel": "Welcome, sir. Dawson is at your service. Type or speak.", "nokey": "To activate the AI core, enter your API key in settings (⚙).", "chips": ["What time is it?", "Calculate 245 x 18", "Change HUD color to red", "Tell me a joke"], "ok": "AI CORE: ONLINE", "lm": "LOCAL MODE", "dk": "DARK MODE ☾", "chg": "Voice changed, sir. What do you think?", "col": "Display color changed."}, "ja": {"n": "日本語", "loc": "ja-JP", "ai": "日本語", "ttl": "旦那様", "ph": "Dawsonに指示を…", "st": ["待機中", "処理中", "発話中", "聞き取り中"], "bl": ["コアを初期化中…", "言語モジュールを読み込み中…", "全システム準備完了。"], "wel": "おかえりなさいませ、旦那様。Dawsonがお手伝いします。入力するか、話しかけてください。", "nokey": "AIコアを有効にするには、設定（⚙）でAPIキーを入力してください。", "chips": ["今何時ですか？", "245 x 18 を計算して", "HUDの色を赤に変更", "ジョークを言って"], "ok": "AIコア: オンライン", "lm": "ローカルモード", "dk": "ダークモード ☾", "chg": "声を変更しました、旦那様。いかがでしょうか？", "col": "表示の色を変更いたしました。"}, "ko": {"n": "한국어", "loc": "ko-KR", "ai": "한국어", "ttl": "주인님", "ph": "Dawson에게 명령하세요…", "st": ["대기 중", "처리 중", "말하는 중", "듣는 중"], "bl": ["코어 초기화 중…", "언어 모듈 불러오는 중…", "모든 시스템 준비 완료."], "wel": "환영합니다, 주인님. Dawson이 도와드리겠습니다. 입력하시거나 말씀해 주세요.", "nokey": "AI 코어를 활성화하려면 설정(⚙)에서 API 키를 입력하세요.", "chips": ["지금 몇 시예요?", "245 x 18 계산해 줘", "HUD 색상을 빨간색으로 바꿔 줘", "농담 하나 해 줘"], "ok": "AI 코어: 온라인", "lm": "로컬 모드", "dk": "다크 모드 ☾", "chg": "목소리를 바꿨습니다, 주인님. 어떠신가요?", "col": "화면 색상을 변경했습니다."}, "de": {"n": "Deutsch", "loc": "de-DE", "ai": "Deutsch", "ttl": "mein Herr", "ph": "Dawson einen Befehl geben…", "st": ["BEREIT", "VERARBEITE", "SPRECHE", "HÖRE ZU"], "bl": ["KERN WIRD INITIALISIERT…", "SPRACHMODULE WERDEN GELADEN…", "ALLE SYSTEME BEREIT."], "wel": "Willkommen, mein Herr. Dawson steht zu Diensten. Tippen Sie oder sprechen Sie.", "nokey": "Um den KI-Kern zu aktivieren, geben Sie in den Einstellungen (⚙) Ihren API-Schlüssel ein.", "chips": ["Wie spät ist es?", "Berechne 245 x 18", "HUD-Farbe auf Rot ändern", "Erzähl einen Witz"], "ok": "KI-KERN: ONLINE", "lm": "LOKALER MODUS", "dk": "DUNKELMODUS ☾", "chg": "Stimme gewechselt, mein Herr. Wie gefällt sie Ihnen?", "col": "Die Anzeigefarbe wurde geändert."}, "es": {"n": "Español", "loc": "es-ES", "ai": "español", "ttl": "señor", "ph": "Ordena a Dawson…", "st": ["EN ESPERA", "PROCESANDO", "HABLANDO", "ESCUCHANDO"], "bl": ["INICIALIZANDO NÚCLEO…", "CARGANDO MÓDULOS DE IDIOMA…", "TODOS LOS SISTEMAS LISTOS."], "wel": "Bienvenido, señor. Dawson a su servicio. Escriba o hable.", "nokey": "Para activar el núcleo de IA, introduzca su clave API en los ajustes (⚙).", "chips": ["¿Qué hora es?", "Calcula 245 x 18", "Cambia el color del HUD a rojo", "Cuéntame un chiste"], "ok": "NÚCLEO IA: EN LÍNEA", "lm": "MODO LOCAL", "dk": "MODO OSCURO ☾", "chg": "Voz cambiada, señor. ¿Qué le parece?", "col": "He cambiado el color de la pantalla."}};
+let cur='id';try{cur=localStorage.getItem('dw_lang')||(LANGS[(navigator.language||'id').slice(0,2)]?(navigator.language||'id').slice(0,2):'id')}catch(e){}
+const Lg=()=>LANGS[cur];
+const CWS=[['red',/merah|\bred\b|赤|빨간|빨강|\brot\b|rojo/i],['#4fc3ff',/biru|\bblue\b|青|파란|파랑|blau|azul/i],['#2dff8a',/hijau|green|緑|초록|grün|gruen|verde/i],['gold',/emas|kuning|gold|yellow|金|黄|노랑|금색|gelb|dorado|amarillo/i],['#b04dff',/ungu|purple|紫|보라|lila|violett|morado/i],['orange',/oranye|orange|橙|オレンジ|주황|naranja/i],['#ffffff',/putih|white|白|흰|하얀|weiß|weiss|blanco/i],['#cfd3d6',/perak|silver|銀|은색|silber|plata/i]];
+const COL=/warna|colou?r|色|색|farbe|akzent|\bhud\b/i;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function sysP(){const l=Lg();return"Kamu adalah Dawson, asisten AI pribadi yang tenang, cerdas, dan setia. Jawab dalam "+l.ai+" (ikuti bahasa pengguna bila ia jelas menulis dalam bahasa lain), ringkas (maksimal 3 kalimat), sopan, dengan humor kering ala butler Inggris. Sapa pengguna dengan “"+l.ttl+"” (atau padanan yang wajar dalam bahasa jawabanmu). Jangan pakai markdown, daftar, atau emoji."}
+/* ---------- latar: kota, hujan, kilat ---------- */
+(function(){
+  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;let s='';
+  [{c:'#0a0c0e',h:[110,250],w:[40,80],win:0},{c:'#030405',h:[150,390],w:[50,105],win:1}].forEach(L=>{
+    let x=-20;
+    while(x<1620){
+      const w=L.w[0]+R()*(L.w[1]-L.w[0]),h=L.h[0]+R()*(L.h[1]-L.h[0]),y=500-h;
+      s+=`<rect x="${x|0}" y="${y|0}" width="${w|0}" height="${h|0}" fill="${L.c}"/>`;
+      if(R()>.4)s+=`<polygon points="${x+w*.12|0},${y|0} ${x+w/2|0},${y-45-R()*95|0} ${x+w*.88|0},${y|0}" fill="${L.c}"/>`;
+      if(L.win)for(let i=0,n=w*h/2600|0;i<n;i++)s+=`<rect class="wn" x="${x+5+R()*(w-12)|0}" y="${y+8+R()*(h-18)|0}" width="3" height="5" fill="#e6dcb4" style="animation-delay:${(R()*9).toFixed(1)}s;animation-duration:${(4+R()*8).toFixed(1)}s"/>`;
+      x+=w*(.55+R()*.4);
+    }
+  });
+  $('#sky').innerHTML=s;
+  const cv=$('#rain'),cx=cv.getContext('2d');let W,H,d=[];
+  function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;d=Array.from({length:Math.min(240,W/6|0)},()=>({x:Math.random()*W,y:Math.random()*H,l:8+Math.random()*16,v:12+Math.random()*10}))}
+  addEventListener('resize',rs);rs();
+  function tick(){cx.clearRect(0,0,W,H);cx.strokeStyle='rgba(205,215,225,.28)';cx.beginPath();for(const p of d){cx.moveTo(p.x,p.y);cx.lineTo(p.x-p.l*.18,p.y+p.l);p.y+=p.v;p.x-=p.v*.18;if(p.y>H){p.y=-20;p.x=Math.random()*W*1.2}}cx.stroke();requestAnimationFrame(tick)}
+  if(!reduce){tick();(function bolt(){setTimeout(()=>{const f=$('#fl');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');bolt()},7000+Math.random()*11000)})()}
+})();
+$('#dk').onclick=()=>document.body.classList.toggle('dim');
+/* ---------- percakapan ---------- */
+function add(c,t){const d=document.createElement('div');d.className='m '+c;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function setS(s){rx.dataset.s=s;st.textContent=Lg().st[{idle:0,think:1,talk:2,listen:3}[s]]}
+function score(v){let s=0;if(/natural|online|neural/i.test(v.name))s+=6;if(/google/i.test(v.name))s+=3;if(/andika/i.test(v.name))s+=2;if(v.localService===false)s+=1;return s}
+function loadVoices(){
+  if(!window.speechSynthesis)return;
+  voices=speechSynthesis.getVoices().filter(v=>new RegExp('^'+cur+'([-_]|$)','i').test(v.lang)).sort((a,b)=>score(b)-score(a));
+  const cur=vsel.value;vsel.textContent='';
+  if(!voices.length){const o=document.createElement('option');o.textContent='Suara bawaan';vsel.appendChild(o);return}
+  voices.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name.replace(/Microsoft |Google /,'');vsel.appendChild(o)});
+  if(cur&&voices.some(v=>v.name===cur))vsel.value=cur;
+}
+function speak(t){
+  if(!voiceOn||!('speechSynthesis' in window)){setS('idle');return}
+  try{
+    speechSynthesis.cancel();
+    const v=voices.find(x=>x.name===vsel.value)||voices[0];
+    const parts=(t.replace(/\s+/g,' ').match(/[^.!?;:]+[.!?;:]*/g)||[t]).map(s=>s.trim()).filter(Boolean);
+    parts.forEach((p,i)=>{
+      const u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:Lg().loc;if(v)u.voice=v;u.rate=1;u.pitch=1;
+      if(i===0)u.onstart=()=>setS('talk');
+      if(i===parts.length-1)u.onend=u.onerror=()=>setS('idle');
+      speechSynthesis.speak(u)});
+  }catch(e){setS('idle')}
+}
+function calc(e){
+  e=String(e).replace(/[x×]/gi,'*').replace(/\^/g,'**').replace(/,/g,'.');
+  if(!/^[0-9+\-*/().%\s]+$/.test(e))throw new Error('ekspresi tidak valid');
+  const r=Function('"use strict";return ('+e+')')();
+  if(!isFinite(r))throw new Error('hasil tidak terhingga');return r;
+}
+const jokes=["Saya menjalankan 10 juta skenario, Tuan, dan di semuanya Anda tetap lupa menyimpan file.","Baterai Anda 100%. Sayangnya, itu baterai saya, bukan motivasi Anda.","Saya tidak tidur, Tuan. Tapi kalau bisa, saya tetap tidak akan bangun pagi untuk rapat."];
+function local(q){
+  const l=q.toLowerCase();
+  if(/jam|waktu/.test(l))return"Sekarang pukul "+new Date().toLocaleTimeString('id-ID')+", Tuan.";
+  if(/tanggal|hari ini|tahun/.test(l))return"Hari ini "+new Date().toLocaleDateString('id-ID',{dateStyle:'full'})+".";
+  const m=l.match(/hitung\s+(.+)/);if(m){try{return"Hasilnya "+calc(m[1])+", Tuan."}catch(e){return"Maaf Tuan, "+e.message+"."}}
+  const w=l.match(/warna.*?(?:ke|jadi)\s+(\S+)/);if(w)return setColor(w[1])?"Warna tampilan kini "+w[1]+".":"Warna itu tidak saya kenali, Tuan.";
+  if(/lelucon|joke|lucu/.test(l))return jokes[Math.floor(Math.random()*jokes.length)];
+  if(/halo|hai|hi\b/.test(l))return"Selamat datang kembali, Tuan. Semua sistem berfungsi normal.";
+  return"Mode lokal aktif, Tuan. Saya hanya paham perintah dasar: jam, tanggal, hitung, warna, dan lelucon.";
+}
+const cmap={merah:'red',biru:'#4fc3ff',hijau:'#2dff8a',emas:'gold',kuning:'gold',ungu:'#b04dff',oranye:'orange',pink:'#ff4da6',putih:'#ffffff',perak:'#cfd3d6'};
+function setColor(c){c=(cmap[String(c).toLowerCase()]||c);if(!(window.CSS&&CSS.supports('color',c)))return false;document.documentElement.style.setProperty('--c',c);return true}
+async function ask(q){
+  q=q.trim();if(busy||!q)return;busy=true;inp.value='';
+  document.body.classList.add('chat');
+  add('u',q);hist.push({role:'user',content:q});setS('think');
+  const out=add('j','…');let ans='';
+  try{
+    const cw=COL.test(q)&&CWS.find(c=>c[1].test(q));
+    if(cw){setColor(cw[0]);ans=Lg().col}
+    else if(!KEY)ans=cur==='id'?local(q):Lg().nokey;
+    else ans=await api(hist.slice(-11),t=>{out.textContent=t;log.scrollTop=log.scrollHeight})||'Maaf Tuan, saya tidak mendapat jawaban.';
+  }catch(e){
+    {ans=errMsg(e);hist.pop();out.textContent=ans;busy=false;setS('idle');return}
+  }
+  out.textContent=ans;hist.push({role:'assistant',content:ans});busy=false;speak(ans);
+}
+$('#send').onclick=()=>ask(inp.value);
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')ask(inp.value)});
+$('#vc').onclick=function(){voiceOn=!voiceOn;this.classList.toggle('on',voiceOn);this.textContent=voiceOn?'🔊':'🔇';if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){rec=new SR();rec.lang=Lg().loc;rec.interimResults=true;rec.onstart=()=>{$('#mic').classList.add('on');setS('listen')};rec.onend=()=>{$('#mic').classList.remove('on');if(!busy)setS('idle')};rec.onresult=e=>{const r=e.results[e.results.length-1];inp.value=r[0].transcript;if(r.isFinal)ask(r[0].transcript)};rec.onerror=()=>add('j','Mikrofon tidak dapat diakses, Tuan. Silakan ketik.')}
+$('#mic').onclick=function(){if(!rec){add('j','Pengenalan suara tidak didukung browser ini, Tuan. Silakan ketik perintah Anda.');return}try{this.classList.contains('on')?rec.stop():rec.start()}catch(e){}};
+const ICO=['⚡','▦','☀','☺'];
+function renderChips(){const c=$('#chips');c.textContent='';Lg().chips.forEach((t,i)=>{const b=document.createElement('button');const e=document.createElement('i');e.textContent=ICO[i];b.append(e,t);b.onclick=()=>ask(t);c.appendChild(b)})}
+async function boot(){
+  await new Promise(r=>setTimeout(r,2400));
+  add('j w',Lg().wel);
+  if(!KEY)add('j',Lg().nokey);
+}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}
+vsel.onchange=()=>speak(Lg().chg);
+function errMsg(e){if(e&&e.code===401){setTimeout(openCfg,400);return"API key tidak valid, Tuan. Periksa kembali di pengaturan."}if(e&&e.code===429)return"Terlalu banyak permintaan, Tuan. Coba sebentar lagi.";if(e&&e.code===404)return"Model tidak ditemukan, Tuan. Ganti model di pengaturan.";return"Maaf Tuan, sambungan ke inti AI terganggu"+(e&&e.message?" ("+e.message+")":"")+"."}
+async function api(msgs,onText){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:MODEL,max_tokens:400,stream:true,system:sysP()+" Sekarang: "+new Date().toLocaleString(Lg().loc,{dateStyle:'full',timeStyle:'short'})+".",messages:msgs})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw{code:r.status,message:j.error&&j.error.message}}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',text='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const ls=buf.split('\n');buf=ls.pop();
+    for(const l of ls){if(!l.startsWith('data: '))continue;try{const j=JSON.parse(l.slice(6));if(j.type==='content_block_delta'&&j.delta.type==='text_delta'){text+=j.delta.text;onText(text)}}catch(_){}}}
+  return text;
+}
+const dlg=$('#dlg');
+function openCfg(){$('#key').value=KEY;$('#mdl').value=MODEL;dlg.showModal()}
+$('#cfg').onclick=openCfg;$('#cl').onclick=()=>dlg.close();
+$('#sv').onclick=()=>{KEY=$('#key').value.trim();MODEL=$('#mdl').value;try{localStorage.setItem('dw_key',KEY);localStorage.setItem('dw_mdl',MODEL)}catch(e){}setMode();dlg.close()};
+setMode();
+function setMode(){mode.textContent=KEY?Lg().ok:Lg().lm}
+const lsel=$('#lsel');
+Object.keys(LANGS).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=LANGS[k].n;lsel.appendChild(o)});
+function applyLang(first){
+  const l=Lg();document.documentElement.lang=cur;lsel.value=cur;inp.placeholder=l.ph;
+  document.querySelectorAll('.bl').forEach((e,i)=>e.textContent=l.bl[i]);
+  $('#dk').textContent=l.dk;setS(rx.dataset.s||'idle');setMode();renderChips();
+  if(rec)rec.lang=l.loc;loadVoices();
+  if(!first){add('j w',l.wel);speak(l.wel)}
+}
+lsel.onchange=()=>{cur=lsel.value;try{localStorage.setItem('dw_lang',cur)}catch(e){}applyLang(false)};
+applyLang(true);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+</script>
+</body>
+</html>
